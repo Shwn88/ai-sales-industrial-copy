@@ -23,12 +23,12 @@ api_key = os.getenv("OPENAI_API_KEY")
 # -----------------------------
 # Page config
 # -----------------------------
-st.title("🚀 AI Sales Assistant Pro+")
-st.caption("Generate sales copy for industrial suppliers, real estate, and SMEs in seconds.")
+st.title("🚀 AI Sales Copy for Industrial Suppliers")
+st.caption("Generate headlines, ad copy, WhatsApp messages, and follow-up emails for industrial products in seconds.")
 
 st.info(
-    "Free demo version. Please use responsibly. "
-    "This tool generates headlines, ad copy, WhatsApp messages, and follow-up emails."
+    "Public demo version. Please use responsibly. "
+    "Best for bearings, machinery, spare parts, factory products, and B2B sales outreach."
 )
 
 st.divider()
@@ -334,6 +334,9 @@ with right_col:
 # -----------------------------
 # Generate
 # -----------------------------
+
+st.warning("Public demo only. Usage may be limited.")
+
 if generate_button:
     if not product_name or not product_description or not target_customer:
         st.warning("Please fill in Product Name, Product Description, and Target Customer.")
@@ -392,6 +395,7 @@ if generate_button:
         except Exception as e:
             st.error(f"Error: {e}")
 
+            st.info("Need a private version for your business or team? Contact us for premium access.")
 # -----------------------------
 # Output area
 # -----------------------------
