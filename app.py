@@ -1,15 +1,14 @@
-import os
-import json
-from datetime import datetime
-
 import streamlit as st
 
 st.set_page_config(
-    page_title="AI Sales Assistant Pro+",
+    page_title="AI Sales Copy for Industrial Suppliers",
     page_icon="🚀",
     layout="wide"
-)   
+)
 
+import os
+import json
+from datetime import datetime
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -20,23 +19,12 @@ load_dotenv()
 
 api_key = os.getenv("OPENAI_API_KEY")
 
-# -----------------------------
-# Page config
-# -----------------------------
-st.title("🚀 AI Sales Copy for Industrial Suppliers")
-st.caption("Generate headlines, ad copy, WhatsApp messages, and follow-up emails for industrial products in seconds.")
+if not api_key:
+    try:
+        api_key = st.secrets["OPENAI_API_KEY"]
+    except Exception:
+        api_key = None
 
-st.info(
-    "Public demo version. Please use responsibly. "
-    "Best for bearings, machinery, spare parts, factory products, and B2B sales outreach."
-)
-
-st.divider()
-
-
-# -----------------------------
-# Safety check
-# -----------------------------
 if not api_key:
     st.error("OPENAI_API_KEY not found. Add it to .env locally or Streamlit secrets online.")
     st.stop()
@@ -47,6 +35,7 @@ client = OpenAI(api_key=api_key)
 # Constants
 # -----------------------------
 HISTORY_FILE = "history.json"
+FREE_LIMIT = 3
 
 NICHE_GUIDANCE = {
     "General": "Write broadly for a general business audience.",
@@ -203,7 +192,7 @@ def parse_result(result):
     }
 
 def make_download_text(parsed, meta):
-    return f"""AI Sales Assistant Pro+ Result
+    return f"""AI Sales Copy Result
 
 Generated At: {meta['created_at']}
 Product Name: {meta['product_name']}
@@ -239,31 +228,49 @@ if "latest_parsed" not in st.session_state:
 if "history_refresh_counter" not in st.session_state:
     st.session_state.history_refresh_counter = 0
 
+if "usage_count" not in st.session_state:
+    st.session_state.usage_count = 0
 
+# -----------------------------
+# Header
+# -----------------------------
+st.title("🚀 AI Sales Copy for Industrial Suppliers")
+st.caption("Generate headlines, ad copy, WhatsApp messages, and follow-up emails for industrial products in seconds.")
 
+st.info(
+    "Public demo version. Please use responsibly. "
+    "Best for bearings, machinery, spare parts, factory products, and B2B sales outreach."
+)
+
+st.divider()
 
 # -----------------------------
 # Sidebar
 # -----------------------------
-st.sidebar.header("Settings")
+st.sidebar.header("⚙️ Settings")
 
 model_name = st.sidebar.selectbox(
-    "Choose model",
+    "AI model",
     ["gpt-5.4", "gpt-5.2"],
     index=0
 )
 
-max_words = st.sidebar.slider("Max total output length", 80, 500, 220, 10)
+max_words = st.sidebar.slider("Output length", 80, 500, 220, 10)
 
 output_style = st.sidebar.selectbox(
-    "Output style",
+    "Writing style",
     ["Concise", "Balanced", "Detailed"],
     index=1
 )
 
 st.sidebar.divider()
-st.sidebar.subheader("About this version")
-st.sidebar.write("Includes niche templates, structured outputs, and local history saving.")
+st.sidebar.subheader("💡 Demo notice")
+st.sidebar.write(
+    "This is a public demo version. Generated content may be limited for testing."
+)
+
+st.sidebar.subheader("📩 Want full access?")
+st.sidebar.write("Contact us for premium access, private setup, or team usage.")
 
 # -----------------------------
 # Layout
@@ -271,9 +278,9 @@ st.sidebar.write("Includes niche templates, structured outputs, and local histor
 left_col, right_col = st.columns([1.3, 1])
 
 with left_col:
-    st.subheader("🧾 Enter Product Details")
+    st.subheader("🧾 Describe Your Product")
 
-    product_name = st.text_input("Product Name", placeholder="e.g. Bearing")
+    product_name = st.text_input("Product Name", placeholder="e.g. Industrial Bearing")
 
     product_description = st.text_area(
         "Product Description",
@@ -283,12 +290,12 @@ with left_col:
 
     target_customer = st.text_input(
         "Target Customer",
-        placeholder="e.g. factory maintenance technicians and plant managers"
+        placeholder="e.g. plant managers, maintenance teams, factory technicians"
     )
 
     niche = st.selectbox(
         "Business Niche",
-        ["General", "E-commerce", "Real Estate", "Industrial / B2B", "Beauty / Wellness", "Food / Beverage"],
+        ["Industrial / B2B", "General", "E-commerce", "Real Estate", "Beauty / Wellness", "Food / Beverage"],
         index=0
     )
 
@@ -310,34 +317,52 @@ with left_col:
         index=0
     )
 
-    generate_button = st.button("Generate Sales Content", type="primary", use_container_width=True)
+    remaining_uses = FREE_LIMIT - st.session_state.usage_count
+
+    if remaining_uses > 0:
+        st.info(f"Free demo uses remaining: {remaining_uses}")
+    else:
+        st.error("Free demo limit reached. Upgrade to Pro for more access.")
+
+    st.warning("Public demo only. Usage may be limited.")
+
+    generate_button = st.button("✨ Generate Sales Copy", type="primary", use_container_width=True)
 
 with right_col:
-    st.subheader("💡 Prompting Tips")
-    st.info(
-        "Better inputs give better outputs.\n\n"
-        "- Mention materials or certifications\n"
-        "- Say who the real buyer is\n"
-        "- Include the product advantage\n"
-        "- Pick the correct niche"
+    st.subheader("💡 How to get better results")
+    st.success(
+        "Best inputs include:\n"
+        "- materials or certifications\n"
+        "- target buyer\n"
+        "- product advantage\n"
+        "- business niche"
     )
 
-    st.subheader("🎯 Best Use Cases")
+    st.subheader("🎯 Best for")
     st.write(
-        "- Product launches\n"
-        "- Sales outreach\n"
-        "- Social media captions\n"
-        "- WhatsApp follow-ups\n"
-        "- B2B prospecting"
+        "- Industrial suppliers\n"
+        "- Machinery sellers\n"
+        "- Spare parts distributors\n"
+        "- Real estate agents\n"
+        "- SME sales teams"
+    )
+
+    st.subheader("📌 Example")
+    st.code(
+        "Product: Bearing\n"
+        "Description: Durable industrial bearing for factory machinery, reduced downtime, customer approved.\n"
+        "Target customer: Plant managers and technicians",
+        language="text"
     )
 
 # -----------------------------
 # Generate
 # -----------------------------
-
-st.warning("Public demo only. Usage may be limited.")
-
 if generate_button:
+    if st.session_state.usage_count >= FREE_LIMIT:
+        st.error("You have reached the free demo limit. Upgrade to Pro for more access.")
+        st.stop()
+
     if not product_name or not product_description or not target_customer:
         st.warning("Please fill in Product Name, Product Description, and Target Customer.")
     else:
@@ -389,13 +414,13 @@ if generate_button:
             st.session_state.latest_result = result
             st.session_state.latest_parsed = {"meta": meta, "parsed": parsed}
             st.session_state.history_refresh_counter += 1
+            st.session_state.usage_count += 1
 
             st.success("Sales content generated and saved to history.")
 
         except Exception as e:
             st.error(f"Error: {e}")
 
-            st.info("Need a private version for your business or team? Contact us for premium access.")
 # -----------------------------
 # Output area
 # -----------------------------
@@ -417,82 +442,105 @@ if st.session_state.latest_parsed:
     with tab1:
         st.markdown("### 🔥 Headline")
         headline_text = latest_parsed["headline"] if latest_parsed["headline"] else "No headline generated."
-
         st.success(headline_text)
 
         st.download_button(
             label="⬇️ Download Headline",
             data=headline_text,
             file_name="headline.txt",
-            mime="text/plain"
+            mime="text/plain",
+            key="download_headline"
         )
+
     with tab2:
         st.markdown("### 📢 Ad Copy")
         ad_text = latest_parsed["ad_copy"] if latest_parsed["ad_copy"] else "No ad copy generated."
+
         st.markdown(
-        f"""
+            f"""
 <div style="padding:16px;border-radius:12px;background-color:#1f2937;">
 {ad_text}
 </div>
 """,
-        unsafe_allow_html=True
+            unsafe_allow_html=True
         )
+
         st.download_button(
-        label="⬇️ Download Ad Copy",
-        data=ad_text,
-        file_name="ad_copy.txt",
-        mime="text/plain"
+            label="⬇️ Download Ad Copy",
+            data=ad_text,
+            file_name="ad_copy.txt",
+            mime="text/plain",
+            key="download_ad"
         )
-    
+
     with tab3:
         st.markdown("### 💬 WhatsApp Message")
-    wa_text = latest_parsed["whatsapp"] if latest_parsed["whatsapp"] else "No message generated."
+        wa_text = latest_parsed["whatsapp"] if latest_parsed["whatsapp"] else "No message generated."
 
-    st.markdown(
-        f"""
+        st.markdown(
+            f"""
 <div style="padding:16px;border-radius:12px;background-color:#1f2937;">
 {wa_text}
 </div>
 """,
-        unsafe_allow_html=True
-    )
+            unsafe_allow_html=True
+        )
 
-    st.download_button(
-        label="⬇️ Download WhatsApp",
-        data=wa_text,
-        file_name="whatsapp.txt",
-        mime="text/plain"
-    )
-    
+        st.download_button(
+            label="⬇️ Download WhatsApp",
+            data=wa_text,
+            file_name="whatsapp.txt",
+            mime="text/plain",
+            key="download_wa"
+        )
+
     with tab4:
         st.markdown("### 📧 Email Follow-up")
-    email_text = latest_parsed["email"] if latest_parsed["email"] else "No email generated."
+        email_text = latest_parsed["email"] if latest_parsed["email"] else "No email generated."
 
-    st.markdown(
-        f"""
+        st.markdown(
+            f"""
 <div style="padding:16px;border-radius:12px;background-color:#1f2937;white-space:pre-wrap;">
 {email_text}
 </div>
 """,
-        unsafe_allow_html=True
-    )
+            unsafe_allow_html=True
+        )
 
-    st.download_button(
-        label="⬇️ Download Email",
-        data=email_text,
-        file_name="email.txt",
-        mime="text/plain"
-    )
+        st.download_button(
+            label="⬇️ Download Email",
+            data=email_text,
+            file_name="email.txt",
+            mime="text/plain",
+            key="download_email"
+        )
 
     download_text = make_download_text(latest_parsed, latest_meta)
 
     st.download_button(
-        label="Download Current Result as TXT",
+        label="Download Full Result as TXT",
         data=download_text,
-        file_name="sales_content_pro_plus.txt",
+        file_name="sales_content_full.txt",
         mime="text/plain",
         use_container_width=True
     )
+
+    st.info("Need a private version for your business or team? Contact us for premium access.")
+
+# -----------------------------
+# Upgrade prompt after limit
+# -----------------------------
+if st.session_state.usage_count >= FREE_LIMIT:
+    st.divider()
+    st.subheader("💰 Upgrade to Pro")
+    st.markdown("""
+**Pro Version**
+- More usage
+- Better outputs
+- Premium templates
+- Business/team access
+""")
+    st.info("Interested in Pro? Contact us for access.")
 
 # -----------------------------
 # History area
@@ -538,3 +586,9 @@ else:
         st.text_area("Saved WhatsApp", selected_parsed["whatsapp"], height=170, key="hist_wa")
     with hist_tab4:
         st.text_area("Saved Email", selected_parsed["email"], height=220, key="hist_email")
+
+# -----------------------------
+# Footer
+# -----------------------------
+st.divider()
+st.caption("Built for faster industrial sales communication. Demo version © 2026")
