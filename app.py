@@ -3,6 +3,12 @@ import json
 from datetime import datetime
 
 import streamlit as st
+
+st.set_page_config(
+    page_title="AI Sales Assistant Pro+",
+    page_icon="🚀",
+    layout="wide"
+    
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -16,17 +22,22 @@ api_key = os.getenv("OPENAI_API_KEY")
 # -----------------------------
 # Page config
 # -----------------------------
-st.set_page_config(
-    page_title="AI Sales Assistant Pro+",
-    page_icon="🚀",
-    layout="wide"
+st.title("🚀 AI Sales Assistant Pro+")
+st.caption("Generate sales copy for industrial suppliers, real estate, and SMEs in seconds.")
+
+st.info(
+    "Free demo version. Please use responsibly. "
+    "This tool generates headlines, ad copy, WhatsApp messages, and follow-up emails."
 )
+
+st.divider()
+
 
 # -----------------------------
 # Safety check
 # -----------------------------
 if not api_key:
-    st.error("OPENAI_API_KEY not found. Please add it to your .env file.")
+    st.error("OPENAI_API_KEY not found. Add it to .env locally or Streamlit secrets online.")
     st.stop()
 
 client = OpenAI(api_key=api_key)
