@@ -239,11 +239,7 @@ if "latest_parsed" not in st.session_state:
 if "history_refresh_counter" not in st.session_state:
     st.session_state.history_refresh_counter = 0
 
-# -----------------------------
-# Header
-# -----------------------------
-st.title("🚀 AI Sales Assistant Pro+")
-st.caption("Generate niche-aware sales copy with Python + Streamlit + OpenAI")
+
 st.divider()
 
 # -----------------------------
