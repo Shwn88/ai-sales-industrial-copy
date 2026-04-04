@@ -415,13 +415,74 @@ if st.session_state.latest_parsed:
     tab1, tab2, tab3, tab4 = st.tabs(["🔥 Headline", "📢 Ad Copy", "💬 WhatsApp", "📧 Email"])
 
     with tab1:
-        st.text_area("Headline", latest_parsed["headline"], height=100, key="headline_output")
+        st.markdown("### 🔥 Headline")
+        headline_text = latest_parsed["headline"] if latest_parsed["headline"] else "No headline generated."
+
+        st.success(headline_text)
+
+        st.download_button(
+            label="⬇️ Download Headline",
+            data=headline_text,
+            file_name="headline.txt",
+            mime="text/plain"
+        )
     with tab2:
-        st.text_area("Ad Copy", latest_parsed["ad_copy"], height=170, key="ad_output")
+        st.markdown("### 📢 Ad Copy")
+        ad_text = latest_parsed["ad_copy"] if latest_parsed["ad_copy"] else "No ad copy generated."
+        st.markdown(
+        f"""
+<div style="padding:16px;border-radius:12px;background-color:#1f2937;">
+{ad_text}
+</div>
+""",
+        unsafe_allow_html=True
+        )
+        st.download_button(
+        label="⬇️ Download Ad Copy",
+        data=ad_text,
+        file_name="ad_copy.txt",
+        mime="text/plain"
+        )
+    
     with tab3:
-        st.text_area("WhatsApp Message", latest_parsed["whatsapp"], height=170, key="wa_output")
+        st.markdown("### 💬 WhatsApp Message")
+    wa_text = latest_parsed["whatsapp"] if latest_parsed["whatsapp"] else "No message generated."
+
+    st.markdown(
+        f"""
+<div style="padding:16px;border-radius:12px;background-color:#1f2937;">
+{wa_text}
+</div>
+""",
+        unsafe_allow_html=True
+    )
+
+    st.download_button(
+        label="⬇️ Download WhatsApp",
+        data=wa_text,
+        file_name="whatsapp.txt",
+        mime="text/plain"
+    )
+    
     with tab4:
-        st.text_area("Email Follow-up", latest_parsed["email"], height=220, key="email_output")
+        st.markdown("### 📧 Email Follow-up")
+    email_text = latest_parsed["email"] if latest_parsed["email"] else "No email generated."
+
+    st.markdown(
+        f"""
+<div style="padding:16px;border-radius:12px;background-color:#1f2937;white-space:pre-wrap;">
+{email_text}
+</div>
+""",
+        unsafe_allow_html=True
+    )
+
+    st.download_button(
+        label="⬇️ Download Email",
+        data=email_text,
+        file_name="email.txt",
+        mime="text/plain"
+    )
 
     download_text = make_download_text(latest_parsed, latest_meta)
 
