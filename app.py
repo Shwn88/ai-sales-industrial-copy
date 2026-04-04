@@ -8,7 +8,8 @@ st.set_page_config(
     page_title="AI Sales Assistant Pro+",
     page_icon="🚀",
     layout="wide"
-    
+)   
+
 from dotenv import load_dotenv
 from openai import OpenAI
 
