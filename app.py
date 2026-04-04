@@ -240,7 +240,7 @@ if "history_refresh_counter" not in st.session_state:
     st.session_state.history_refresh_counter = 0
 
 
-st.divider()
+
 
 # -----------------------------
 # Sidebar
